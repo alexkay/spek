@@ -1,0 +1,29 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  macos-arm64:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - run: brew install autoconf automake gettext libtool pkgconf ffmpeg wxwidgets
+
+      - run: ./dist/osx/bundle.sh
+        env:
+          CC: clang
+          CXX: clang++
+
+      # attach to the tag's release, creating it when it doesn't exist yet
+      - run: |
+          dmg="spek-${GITHUB_REF_NAME#v}-arm64.dmg"
+          mv dist/osx/Spek.dmg "$dmg"
+          gh release upload "$GITHUB_REF_NAME" "$dmg" || gh release create "$GITHUB_REF_NAME" "$dmg" --title "Spek ${GITHUB_REF_NAME#v}"
+        env:
+          GH_TOKEN: ${{ github.token }}
