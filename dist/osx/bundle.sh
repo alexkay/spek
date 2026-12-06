@@ -54,6 +54,10 @@ while [ ! -z "$BINS" ]; do
     BINS="$NEWBINS"
 done
 
+# install_name_tool invalidates signatures, and arm64 refuses to load unsigned code: ad-hoc sign inside out
+codesign --force --sign - Spek.app/Contents/Frameworks/*.dylib
+codesign --force --sign - Spek.app
+
 # Make DMG image
 VOLUME_NAME=Spek
 DMG_APP=Spek.app
